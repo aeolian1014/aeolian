@@ -45,16 +45,17 @@ const FRAG = /* glsl */ `
      their own typography, and cropping one mid-word looks broken. */
   vec2 containUv(vec2 uv, vec2 res, vec2 img) {
     vec2 s = res / img;
-    float scale = min(s.x, s.y);
+    // Near-same aspect (<3% off): fill the frame, so no hairline gap shows at the edge.
+    float scale = abs(s.x - s.y) / max(s.x, s.y) < 0.03 ? max(s.x, s.y) : min(s.x, s.y);
     vec2 size = img * scale;
     vec2 offset = (res - size) * 0.5;
     return (uv * res - offset) / size;
   }
 
-  /* 1 inside the artwork rect, 0 outside — with a 1px-ish soft edge. */
+  /* 1 inside the artwork rect, 0 outside. Hard edge: the old soft edge blended
+     the outer pixel into the backdrop and drew a dark rim (user, 2026-12-21). */
   float inside(vec2 uv) {
-    vec2 s = smoothstep(vec2(0.0), vec2(0.0035), uv) *
-             (1.0 - smoothstep(vec2(0.9965), vec2(1.0), uv));
+    vec2 s = step(vec2(0.0), uv) * step(uv, vec2(1.0));
     return s.x * s.y;
   }
 
@@ -65,7 +66,7 @@ const FRAG = /* glsl */ `
     vec2 uvA = containUv(vUv, uRes, uSizeA);
     vec2 uvB = containUv(vUv, uRes, uSizeB);
 
-    vec3 backdrop = vec3(0.055, 0.055, 0.065);
+    vec3 backdrop = vec3(0.765, 0.788, 0.812); // = .hero__frame background #c3c9cf
     vec3 colA = mix(backdrop, texture2D(uTexA, uvA).rgb, inside(uvA));
     vec3 colB = mix(backdrop, texture2D(uTexB, uvB).rgb, inside(uvB));
 

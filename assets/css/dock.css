@@ -1,0 +1,69 @@
+/* YouTube channels dock — same behaviour as sulaymonruziboev.com's Hobbies dock:
+   closed by default, a slim curved edge handle opens the glass panel;
+   swipe the handle right to tuck it away, left to bring it back. */
+.ch-dock { position: fixed; inset: 0; z-index: 8800; pointer-events: none; font-family: "Manrope", system-ui, sans-serif; }
+
+.ch-tab {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 136px; padding: 0;
+  pointer-events: auto; touch-action: pan-y; user-select: none; cursor: pointer;
+  background: none; border: 0; color: #1f2328;
+  filter: drop-shadow(-10px 8px 20px rgba(30, 36, 44, 0.35));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s, opacity 0.28s;
+}
+.ch-tab__bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ch-tab__stroke { stroke: rgba(47, 158, 133, 0.45); stroke-width: 1.25; transition: stroke 0.3s; }
+.ch-tab__in { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 4px 16px 10px; }
+.ch-tab:hover { transform: translate(-3px, -50%); filter: drop-shadow(-12px 10px 26px rgba(30, 36, 44, 0.4)) drop-shadow(0 0 12px rgba(79, 214, 180, 0.35)); }
+.ch-tab:hover .ch-tab__stroke { stroke: rgba(79, 214, 180, 0.9); }
+.ch-tab__dot { width: 6px; height: 6px; border-radius: 50%; background: #4fd6b4; box-shadow: 0 0 10px #4fd6b4; }
+.ch-tab__text { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; color: #2f9e85; transition: letter-spacing 0.35s; }
+.ch-tab:hover .ch-tab__text { letter-spacing: 0.24em; }
+.ch-dock.is-tucked .ch-tab { transform: translate(calc(100% - 13px), -50%); }
+.ch-dock.is-tucked .ch-tab:hover { transform: translate(calc(100% - 17px), -50%); }
+.ch-dock.is-open .ch-tab { opacity: 0; pointer-events: none; transform: translate(100%, -50%); }
+
+.ch-panel {
+  position: fixed; right: 0; top: 50%;
+  width: min(330px, calc(100vw - 16px));
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.6); border-right: 0;
+  border-radius: 24px 0 0 24px;
+  background: linear-gradient(160deg, rgba(244, 246, 248, 0.82), rgba(205, 211, 217, 0.72));
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: -18px 24px 60px -20px rgba(30, 36, 44, 0.5);
+  color: #1f2328;
+  transform: translate(100%, -50%); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, visibility 0.3s;
+}
+.ch-dock.is-open .ch-panel { transform: translate(0, -50%); opacity: 1; visibility: visible; pointer-events: auto; }
+
+.ch-panel__head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid rgba(31, 35, 40, 0.1);
+}
+.ch-panel__kicker { margin: 0 0 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #2f9e85; }
+.ch-panel__head h2 { margin: 0; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+.ch-panel__close {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  border: 1px solid rgba(31, 35, 40, 0.15); background: rgba(255, 255, 255, 0.5);
+  font-size: 17px; line-height: 1; color: #1f2328; cursor: pointer;
+  transition: background 0.2s, transform 0.3s;
+}
+.ch-panel__close:hover { background: #fff; transform: rotate(90deg); }
+
+.ch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ch-item {
+  display: grid; grid-template-columns: 44px 1fr 16px; gap: 12px; align-items: center;
+  padding: 10px; border-radius: 16px; text-decoration: none; color: inherit;
+  background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.7);
+  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.ch-item:hover { background: rgba(255, 255, 255, 0.8); transform: translateX(-3px); box-shadow: 0 0 0 1px rgba(143, 230, 207, 0.7), 0 0 18px rgba(79, 214, 180, 0.3); }
+.ch-item.is-here { box-shadow: 0 0 0 1px rgba(143, 230, 207, 0.9); }
+.ch-item img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: #000; }
+.ch-item b { display: block; font-size: 14px; font-weight: 600; }
+.ch-item i { display: block; font-style: normal; font-size: 12px; color: rgba(31, 35, 40, 0.6); }
+.ch-item svg { width: 16px; height: 16px; fill: none; stroke: #2f9e85; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) { .ch-tab, .ch-panel { transition: none; } }

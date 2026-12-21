@@ -675,7 +675,7 @@
     const light = w.light ? " is-light" : "";
     const poster = w.type === "video" ? w.poster : w.thumb || w.src;
     const badge = w.type === "video"
-      ? `<span class="card__badge"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 5-10 5z"/></svg>Motion</span>`
+      ? `<span class="card__badge"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 5-10 5z"/></svg>${["ai-film", "car-edits", "cartoons"].includes(w.cat) ? esc(catLabel(w.cat)) : "Motion"}</span>`
       : "";
     const vid = w.type === "video"
       ? `<video muted loop playsinline preload="none" poster="${url(poster)}"
@@ -895,8 +895,12 @@
           <p class="lb__cat" data-lb-cat></p>
           <h2 class="lb__title" data-lb-title></h2>
         </div>
-        <p class="lb__blurb" data-lb-blurb></p>
+        <div>
+          <p class="lb__blurb" data-lb-blurb></p>
+          <p class="lb__ai" data-lb-ai hidden></p>
+        </div>
         <div class="lb__tools" data-lb-tools></div>
+        <div class="lb__sheets" data-lb-sheets hidden></div>
       </div>`;
     document.body.appendChild(el);
 
@@ -904,23 +908,40 @@
     let idx = 0;
     let opener = null;
     const frame = $("[data-lb-frame]", el);
+    const sheetsEl = $("[data-lb-sheets]", el);
 
-    function show(i) {
-      idx = ((i % items.length) + items.length) % items.length;
-      const w = items[idx];
+    function showMedia(w) {
       el.classList.remove("is-ready");
-      el.classList.toggle("is-light", !!w.light);
-
       frame.innerHTML = w.type === "video"
         ? `<video src="${url(w.src)}" poster="${url(w.poster)}" controls autoplay loop playsinline preload="metadata"></video>`
         : `<img src="${url(w.src)}" alt="${esc(w.title)}">`;
-
       const media = frame.firstElementChild;
       const ready = () => el.classList.add("is-ready");
       if (w.type === "video") media.addEventListener("loadeddata", ready, { once: true });
       else if (media.complete) requestAnimationFrame(ready);
       else media.addEventListener("load", ready, { once: true });
       media.addEventListener("error", ready, { once: true });
+    }
+
+    /* Character sheets: a strip under the caption; a click swaps the stage
+       between the video and a sheet. */
+    sheetsEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sheet]");
+      if (!b) return;
+      const w = items[idx];
+      const k = Number(b.dataset.sheet);
+      $$("[data-sheet]", sheetsEl).forEach((x) => x.classList.toggle("is-active", x === b));
+      if (k < 0) return showMedia(w);
+      const sheet = w.sheets[k];
+      frame.innerHTML = `<img src="${url(sheet.src)}" alt="${esc(sheet.label)} character sheet">`;
+      el.classList.add("is-ready");
+    });
+
+    function show(i) {
+      idx = ((i % items.length) + items.length) % items.length;
+      const w = items[idx];
+      el.classList.toggle("is-light", !!w.light);
+      showMedia(w);
 
       $("[data-lb-idx]", el).textContent =
         `${String(idx + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
@@ -929,6 +950,25 @@
       $("[data-lb-blurb]", el).textContent = w.blurb;
       $("[data-lb-tools]", el).innerHTML =
         [w.client, ...w.tools].map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+
+      const aiEl = $("[data-lb-ai]", el);
+      aiEl.hidden = !(w.ai && w.ai.length);
+      aiEl.innerHTML = aiEl.hidden ? "" : `<span>Made with AI</span>` +
+        w.ai.map((t) => `<span class="tag tag--ai">${esc(t)}</span>`).join("");
+
+      const sheets = w.sheets || [];
+      sheetsEl.hidden = !sheets.length;
+      sheetsEl.innerHTML = !sheets.length ? "" : `
+        <p class="lb__sheets-label">Character sheets &amp; references</p>
+        <div class="lb__sheets-row">
+          <button type="button" class="lb__sheet is-active" data-sheet="-1">
+            <img src="${url(w.poster || w.thumb || w.src)}" alt=""><span>${w.type === "video" ? "Video" : "Artwork"}</span>
+          </button>
+          ${sheets.map((x, k) => `
+          <button type="button" class="lb__sheet" data-sheet="${k}">
+            <img src="${url(x.thumb)}" alt="" loading="lazy"><span>${esc(x.label)}</span>
+          </button>`).join("")}
+        </div>`;
     }
 
     function open(list, i) {

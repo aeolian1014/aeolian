@@ -61,6 +61,12 @@ For a video use `type: "video"` with `src` (`.mp4`) and `poster` (`.jpg`)
 instead of `thumb`. Set `light: true` on a transparent PNG that needs a light
 tile behind it.
 
+Optional: `ai: ["Higgsfield", "ChatGPT"]` shows a "Made with AI" line in the
+viewer (list only tools the project files prove). `sheets: [{ src, thumb, label }]`
+adds a character-sheet strip under the caption; web copies live in
+`Media/web/sheets/<id>/`. A category in `RS.categories` can have `desc: [...]`
+(paragraphs) shown on the Work page when that filter is picked.
+
 The header, menu overlay and footer are all rendered by `main.js`, so edit
 them once there and every page updates.
 

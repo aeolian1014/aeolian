@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#08080a">
+  <meta name="theme-color" content="#d7dbdf">
 
   <title>Work — Sulaymon Ruziboev</title>
   <meta name="description" content="Full portfolio: brand identity, YouTube and Instagram channel design, advertising key visuals, product and apparel graphics, After Effects motion and animated presentations.">
@@ -18,8 +18,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dock.css">
 </head>
 
 <body>
@@ -55,6 +56,7 @@
 
     <section class="section wrap">
       <div class="filters" role="tablist" aria-label="Filter work by category" data-filters></div>
+      <div class="cat-desc" data-cat-desc hidden></div>
       <div class="grid" data-work-grid></div>
     </section>
 
@@ -104,6 +106,10 @@
           b.setAttribute("aria-selected", String(on));
         });
         setCount(grid.filter(cat));
+        const desc = (RS.categories.find((c) => c.id === cat) || {}).desc;
+        const descEl = $("[data-cat-desc]");
+        descEl.hidden = !desc;
+        descEl.innerHTML = desc ? desc.map((p) => `<p>${esc(p)}</p>`).join("") : "";
         if (push) history.replaceState(null, "", cat === "all" ? location.pathname : "#" + cat);
       }
 
@@ -124,5 +130,6 @@
 
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/main.js"></script>
+  <script defer src="assets/js/dock.js"></script>
 </body>
 </html>
