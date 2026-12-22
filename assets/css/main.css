@@ -1512,25 +1512,14 @@ body.menu-open .menu__link {
    frosted glass, light sans headings, mint glow accents, rounded cards.
    These rules override the dark-first ones above. */
 body { background: none; line-height: 1.7; }
-/* The page ground is its own fixed layer: background-attachment: fixed made
-   the browser repaint the whole page on every scrolled frame. */
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; will-change: transform;
-  background:
-    radial-gradient(70vw 50vw at 85% -10%, rgba(255, 255, 255, 0.85), transparent 60%),
-    radial-gradient(60vw 45vw at -10% 30%, rgba(255, 255, 255, 0.55), transparent 65%),
-    radial-gradient(50vw 40vw at 70% 75%, rgba(143, 230, 207, 0.14), transparent 70%),
-    linear-gradient(165deg, #e3e6e9 0%, #d3d8dc 45%, #c2c8ce 100%);
-}
-/* Liquid chrome ribbons behind everything. Kept still: drifting them made the
-   browser re-blur the whole screen every frame (39% GPU on an idle page). */
+/* Page ground: silver gradients + soft chrome ribbons, pre-rendered. As live CSS
+   (fixed background, blur(40px)) the whole screen was re-blurred on every frame
+   that anything moved, e.g. while a video played. */
 body::before {
-  content: ""; position: fixed; inset: -20vh -20vw; z-index: -1; pointer-events: none;
-  background:
-    conic-gradient(from 210deg at 70% 60%, transparent 0 12%, rgba(255,255,255,0.75) 18%, rgba(150,160,170,0.35) 24%, transparent 32% 100%),
-    conic-gradient(from 20deg at 20% 80%, transparent 0 60%, rgba(255,255,255,0.6) 66%, rgba(140,150,160,0.3) 72%, transparent 80%);
-  filter: blur(40px); will-change: transform;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
+  background: #d3d8dc url("../../Media/web/bg/ground-wide.webp") center / 100% 100%;
 }
+@media (orientation: portrait) { body::before { background-image: url("../../Media/web/bg/ground-tall.webp"); } }
 .cursor-fx { display: none; }
 ::-webkit-scrollbar-thumb { background: #cfccc6; }
 ::-webkit-scrollbar-thumb:hover { background: #b9b5ae; }
@@ -1628,8 +1617,8 @@ body.menu-open .header::after { opacity: 0; }
 .tools-strip::before { background: linear-gradient(to right, var(--bg), transparent); }
 .tools-strip::after  { background: linear-gradient(to left,  var(--bg), transparent); }
 
-/* Lightbox: light sheet, no live blur (it re-rendered on every video frame) */
-.lb { background: rgba(214, 219, 223, 0.97); }
+/* Lightbox: solid light sheet, so nothing behind it is drawn while a video plays */
+.lb { background: #d6dbdf; }
 .lb__frame img, .lb__frame video { border-radius: 14px; box-shadow: 0 30px 80px -30px rgba(40, 44, 70, 0.45); }
 .lb__frame video:fullscreen { border-radius: 0; }
 .lb__nav { background: rgba(255, 255, 255, 0.7); border-color: var(--line); color: var(--ink); }

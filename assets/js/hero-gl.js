@@ -240,6 +240,7 @@ function createHeroGL(canvas, sources, hooks = {}) {
   /* ---------- loop ---------- */
   const clock = new THREE.Clock();
   let rafId = 0;
+  let drawn = -1;   // version of the video texture last painted
 
   function render() { renderer.render(scene, camera); }
 
@@ -251,7 +252,10 @@ function createHeroGL(canvas, sources, hooks = {}) {
     // fresh frame), the crossfade is running, or the canvas resized.
     const resized = resize();
     if (!animating) {
-      if (resized || videos[current]?.live) render();
+      // Draw once per new video frame, not once per screen refresh.
+      const v = videos[current];
+      const fresh = v?.live && (v.tex.version !== drawn || !v.el.requestVideoFrameCallback);
+      if (resized || fresh) { if (v?.live) drawn = v.tex.version; render(); }
       return;
     }
 
