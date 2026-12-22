@@ -311,7 +311,7 @@ RS.works = [
     "tools": [],
     "ai": ["Higgsfield · video"],
     "sheets": [
-      { "src": "Media/web/sheets/social-media-danger/sulaymon.jpg", "thumb": "Media/web/sheets/social-media-danger/sulaymon-thumb.jpg", "label": "Sulaymon" }
+      { "src": "Media/web/sheets/social-media-danger/sulaymon.jpg", "thumb": "Media/web/sheets/social-media-danger/sulaymon-thumb.jpg", "label": "" }
     ],
     "type": "video",
     "src": "Media/web/animations/optimized/social-media-danger.mp4",

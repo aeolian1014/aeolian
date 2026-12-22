@@ -984,7 +984,7 @@
       const sheet = w.sheets[k];
       el.scrollTop = 0;
       fullBtn.hidden = true;
-      frame.innerHTML = `<img src="${url(sheet.src)}" alt="${esc(sheet.label)} character sheet">`;
+      frame.innerHTML = `<img src="${url(sheet.src)}" alt="${esc(sheet.label || "Reference")}">`;
       el.classList.add("is-ready");
     });
 
@@ -1016,8 +1016,8 @@
             <img src="${url(w.poster || w.thumb || w.src)}" alt=""><span>${w.type === "video" ? "Video" : "Artwork"}</span>
           </button>
           ${sheets.map((x, k) => `
-          <button type="button" class="lb__sheet" data-sheet="${k}">
-            <img src="${url(x.thumb)}" alt="" loading="lazy"><span>${esc(x.label)}</span>
+          <button type="button" class="lb__sheet" data-sheet="${k}" aria-label="${esc(x.label || "Reference")}">
+            <img src="${url(x.thumb)}" alt="" loading="lazy">${x.label ? `<span>${esc(x.label)}</span>` : ""}
           </button>`).join("")}
         </div>`;
     }
