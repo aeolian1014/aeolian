@@ -110,7 +110,7 @@
         const descEl = $("[data-cat-desc]");
         descEl.hidden = !desc;
         descEl.innerHTML = desc ? desc.map((p) => `<p>${esc(p)}</p>`).join("") : "";
-        if (push) history.replaceState(null, "", cat === "all" ? location.pathname : "#" + cat);
+        if (push && cat !== (location.hash.slice(1) || "all")) history.pushState(null, "", cat === "all" ? location.pathname : "#" + cat);
       }
 
       host.addEventListener("click", (e) => {

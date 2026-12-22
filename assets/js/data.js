@@ -309,13 +309,14 @@ RS.works = [
     "year": "2026",
     "addedAt": "2026-12-19",
     "tools": [],
+    "ai": ["Higgsfield · video"],
     "sheets": [
       { "src": "Media/web/sheets/social-media-danger/sulaymon.jpg", "thumb": "Media/web/sheets/social-media-danger/sulaymon-thumb.jpg", "label": "Sulaymon" }
     ],
     "type": "video",
     "src": "Media/web/animations/optimized/social-media-danger.mp4",
     "poster": "Media/web/animations/optimized/social-media-danger-poster.jpg",
-    "blurb": "Live-action short about the pull of the phone screen — park setting, close-ups and on-screen messaging."
+    "blurb": "AI short about the pull of the phone screen — park setting, close-ups and on-screen messaging."
   },
   {
     "id": "ghost-sigma-cat",

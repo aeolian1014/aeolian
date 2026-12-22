@@ -203,6 +203,30 @@
     } catch (e) { ARRIVED_VIA_PT = false; }
   }
 
+  /* =================================================================
+     BACK BUTTON — an open menu / viewer owns one history entry, so Back
+     closes it instead of leaving the page.
+     ================================================================= */
+  let overlayClose = null;
+  const onOverlayEntry = () => !!(history.state && history.state.rsOverlay);
+  function overlayOpened(close) {
+    overlayClose = close;
+    if (!onOverlayEntry()) history.pushState({ rsOverlay: true }, "");
+  }
+  function overlayClosed() {
+    if (!overlayClose) return;   // Back itself closed it
+    overlayClose = null;
+    if (onOverlayEntry()) history.back();
+  }
+  function syncOverlay() {
+    if (!overlayClose || onOverlayEntry()) return;
+    const close = overlayClose;
+    overlayClose = null;
+    close();
+  }
+  addEventListener("popstate", syncOverlay);
+  addEventListener("pageshow", (e) => { if (e.persisted) syncOverlay(); });
+
   function initTransition() {
     if (REDUCED) return;
 
@@ -261,7 +285,15 @@
       pt.classList.add("is-out");
 
       let went = false;
-      const go = () => { if (!went) { went = true; location.href = dest.href; } };
+      const go = () => {
+        if (went) return;
+        went = true;
+        // Leaving from the menu: the new page takes over the menu's entry.
+        if (overlayClose && onOverlayEntry()) location.replace(dest.href);
+        // A real link click, because setting location.href while the page is
+        // still loading can replace its history entry and break Back.
+        else a.click();
+      };
       setTimeout(go, 620);   // curtain duration + stagger
       setTimeout(go, 1200);  // watchdog if the transition stalls
     });
@@ -336,6 +368,7 @@
       menu.setAttribute("aria-hidden", "false");
       toggle.setAttribute("aria-expanded", "true");
       if (label) label.textContent = "Close";
+      overlayOpened(close);
       const first = $(".menu__link", menu);
       if (first) setTimeout(() => first.focus({ preventScroll: true }), 340);
     }
@@ -346,6 +379,7 @@
       toggle.setAttribute("aria-expanded", "false");
       if (label) label.textContent = "Menu";
       if (lastFocus) lastFocus.focus({ preventScroll: true });
+      overlayClosed();
     }
 
     toggle.addEventListener("click", () =>
@@ -354,8 +388,8 @@
 
     // Same-page anchors should close the overlay rather than leave it up.
     $$(".menu__link", menu).forEach((a) => {
-      a.addEventListener("click", () => {
-        if (a.getAttribute("href") === here) { close(); }
+      a.addEventListener("click", (e) => {
+        if (a.getAttribute("href") === here) { e.preventDefault(); close(); }
       });
     });
 
@@ -364,7 +398,7 @@
       if (e.key === "Escape") { close(); return; }
       if (e.key !== "Tab") return;
       // trap focus inside the overlay
-      const items = $$("a[href], button", menu).filter((el) => el.offsetParent !== null);
+      const items = [toggle, ...$$("a[href], button", menu).filter((el) => el.offsetParent !== null)];
       if (!items.length) return;
       const first = items[0], lastEl = items[items.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
@@ -877,6 +911,9 @@
     el.innerHTML = `
       <div class="lb__bar">
         <span class="lb__idx" data-lb-idx></span>
+        <button class="lb__close lb__full" type="button" data-lb-full aria-label="Full screen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        </button>
         <button class="lb__close" type="button" data-lb-close aria-label="Close viewer">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -909,9 +946,21 @@
     let opener = null;
     const frame = $("[data-lb-frame]", el);
     const sheetsEl = $("[data-lb-sheets]", el);
+    const fullBtn = $("[data-lb-full]", el);
+
+    /* Browsers drop the full-screen icon from narrow (vertical) players,
+       so the viewer has its own. iPhone only knows webkitEnterFullscreen. */
+    fullBtn.addEventListener("click", () => {
+      const v = $("video", frame);
+      if (!v) return;
+      if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
 
     function showMedia(w) {
       el.classList.remove("is-ready");
+      el.scrollTop = 0;
+      fullBtn.hidden = w.type !== "video";
       frame.innerHTML = w.type === "video"
         ? `<video src="${url(w.src)}" poster="${url(w.poster)}" controls autoplay loop playsinline preload="metadata"></video>`
         : `<img src="${url(w.src)}" alt="${esc(w.title)}">`;
@@ -933,6 +982,8 @@
       $$("[data-sheet]", sheetsEl).forEach((x) => x.classList.toggle("is-active", x === b));
       if (k < 0) return showMedia(w);
       const sheet = w.sheets[k];
+      el.scrollTop = 0;
+      fullBtn.hidden = true;
       frame.innerHTML = `<img src="${url(sheet.src)}" alt="${esc(sheet.label)} character sheet">`;
       el.classList.add("is-ready");
     });
@@ -977,6 +1028,7 @@
       el.classList.add("is-open");
       show(i);
       $("[data-lb-close]", el).focus({ preventScroll: true });
+      overlayOpened(close);
     }
 
     function close() {
@@ -984,6 +1036,7 @@
       document.body.classList.remove("is-locked");
       setTimeout(() => { frame.innerHTML = ""; }, 450);
       if (opener) opener.focus({ preventScroll: true });
+      overlayClosed();
     }
 
     $("[data-lb-close]", el).addEventListener("click", close);
