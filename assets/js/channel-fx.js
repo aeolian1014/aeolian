@@ -132,7 +132,12 @@
     ctx.globalAlpha = 1;
     if (parts.length > 400) parts.splice(0, parts.length - 400);
     cursor();
-    requestAnimationFrame(frame);
+    // Sleep once everything has settled; any input wakes it again.
+    running = parts.length > 0 || (seen && (Math.abs(mx - cx) > 0.3 || Math.abs(my - cy) > 0.3 || down > 0.01));
+    if (running) requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  var running = false;
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  ["pointermove", "pointerdown", "resize"].forEach(function (t) { addEventListener(t, wake, { passive: true }); });
+  document.addEventListener("mouseleave", wake);
 })();

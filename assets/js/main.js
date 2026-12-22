@@ -409,137 +409,8 @@
   }
 
   /* =================================================================
-     CURSOR + MAGNETIC ELEMENTS
+     MAGNETIC ELEMENTS
      ================================================================= */
-  /* Cursor trail — a spray of chunky, colour-shifting pixels that drift
-     and fade out behind the pointer. Drawn on one canvas with additive
-     blending so overlaps bloom instead of muddying. Particles are capped
-     and the loop idles when nothing is alive. */
-  function initCursor() {
-    if (REDUCED || !matchMedia("(pointer: fine)").matches) return;
-
-    const canvas = document.createElement("canvas");
-    canvas.className = "cursor-fx";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-
-    let w = 0, h = 0;
-    function resize() {
-      const dpr = Math.min(devicePixelRatio, 2);
-      w = innerWidth; h = innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      canvas.style.width = w + "px"; canvas.style.height = h + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    addEventListener("resize", resize);
-
-    /* Vivid violet/cyan/magenta from the WolfGang artwork, at full strength
-       for maximum contrast against the near-black page. */
-    const PALETTE = [
-      "#ffffff", // white
-      "#c084fc", // bright violet
-      "#a855f7", // purple
-      "#e879f9", // fuchsia
-      "#22d3ee", // cyan
-      "#818cf8", // indigo
-    ];
-    const GRID = 8;    // pixels snap to this lattice, which reads as "pixel"
-    const MAX = 130;   // particle cap — lower is sparser
-    const ALPHA = 1;   // overall trail opacity
-    const parts = [];
-
-    let px = -999, py = -999, seeded = false, boost = 1;
-
-    addEventListener("pointermove", (e) => {
-      const mx = e.clientX, my = e.clientY;
-      if (!seeded) { px = mx; py = my; seeded = true; }
-
-      // Emit along the segment travelled, so fast moves still read as a
-      // trail rather than isolated dots. Sparse on purpose — at full
-      // opacity a dense spray turns into a solid smear.
-      const dist = Math.hypot(mx - px, my - py);
-      const n = Math.min(1 + Math.round(dist / 16), 4);
-      for (let i = 0; i < n; i++) {
-        const t = i / n;
-        const x = px + (mx - px) * t;
-        const y = py + (my - py) * t;
-        parts.push({
-          x: Math.round((x + (Math.random() - 0.5) * 16) / GRID) * GRID,
-          y: Math.round((y + (Math.random() - 0.5) * 16) / GRID) * GRID,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: (Math.random() - 0.5) * 0.7 - 0.2,
-          life: 1,
-          // ~0.2–0.35s of life: long enough to read as a trail, short
-          // enough that it stays close to the pointer.
-          decay: 0.05 + Math.random() * 0.04,
-          size: GRID * (0.5 + Math.random() * 0.7) * boost,
-          c: PALETTE[(Math.random() * PALETTE.length) | 0],
-        });
-      }
-      px = mx; py = my;
-      if (parts.length > MAX) parts.splice(0, parts.length - MAX);
-    }, { passive: true });
-
-    /* Click burst — a radial pop of the same pixels. Reads instantly, so
-       it still registers even when the click navigates away a moment
-       later; that's why this rather than a slow shatter animation. */
-    addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      const cx = e.clientX, cy = e.clientY;
-      for (let i = 0; i < 18; i++) {
-        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.35;
-        const speed = 1.6 + Math.random() * 2.6;
-        parts.push({
-          x: Math.round(cx / GRID) * GRID,
-          y: Math.round(cy / GRID) * GRID,
-          vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed,
-          life: 1,
-          decay: 0.045 + Math.random() * 0.03,
-          size: GRID * (0.55 + Math.random() * 0.6),
-          c: PALETTE[(Math.random() * PALETTE.length) | 0],
-        });
-      }
-      if (parts.length > MAX * 2) parts.splice(0, parts.length - MAX * 2);
-    }, { passive: true });
-
-    // Interactive elements make the spray bigger and busier.
-    const HOT = "a, button, [data-cursor], input, textarea, select, .card";
-    document.addEventListener("pointerover", (e) => {
-      if (e.target.closest(HOT)) boost = 1.7;
-    });
-    document.addEventListener("pointerout", (e) => {
-      if (e.target.closest(HOT)) boost = 1;
-    });
-
-    (function loop() {
-      requestAnimationFrame(loop);
-      ctx.clearRect(0, 0, w, h);
-      if (!parts.length) return;
-
-      // source-over, not additive: at full opacity `lighter` sums overlaps
-      // to white and the palette disappears. Painting normally keeps each
-      // pixel its actual colour, which is what carries the contrast.
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i];
-        p.life -= p.decay;
-        if (p.life <= 0) { parts.splice(i, 1); continue; }
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.008;              // a touch of gravity so the trail settles
-        ctx.globalAlpha = p.life * p.life * ALPHA;
-        ctx.fillStyle = p.c;
-        const s = Math.max(2, p.size * (0.35 + p.life * 0.65));
-        ctx.fillRect(p.x | 0, p.y | 0, s, s);
-      }
-      ctx.globalAlpha = 1;
-    })();
-
-    addEventListener("blur", () => { parts.length = 0; });
-  }
-
   function initMagnetic() {
     if (REDUCED || !matchMedia("(pointer: fine)").matches) return;
     $$("[data-magnetic]").forEach((el) => {
@@ -1361,7 +1232,6 @@
     initTransition();
     initHeader();
     initMenu();
-    initCursor();
     initMagnetic();
     initToTop();
     initTools();
